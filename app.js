@@ -795,7 +795,7 @@ function garminPanel() {
     ${rows ? `<div class="measure-list">${rows}</div>` : ''}</section>`;
 }
 function renderGear() {
-  return `${header('Беговой гардероб', 'Снаряжение', '22 вещи и комплекты на 5 погод. На «Главной» в беговой день подберу комплект по прогнозу на 19:00–20:30.')}${wardrobe.render(state, view.gearTab)}`;
+  return `${header('Беговой гардероб', 'Снаряжение', '26 вещей и комплекты на 5 погод. На «Главной» в беговой день подберу комплект по прогнозу на 19:00–20:30.')}${wardrobe.render(state, view.gearTab)}`;
 }
 function dataGroup(id, title, summary, body, forceOpen = false) {
   const open = forceOpen || view.dataOpen.includes(id);

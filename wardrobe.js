@@ -1,4 +1,4 @@
-// Беговой гардероб: 22 вещи, комплекты по погоде и подбор по прогнозу на вечернюю пробежку.
+// Беговой гардероб: 26 вещей, комплекты по погоде и подбор по прогнозу на вечернюю пробежку.
 // Не календарная тренировка. Личные отметки — только «не использую» в state.gear.
 window.RHYTHM_WARDROBE = (() => {
   const RUN_HOURS = [19, 20]; // пробежка 19:00–20:30
@@ -9,10 +9,12 @@ window.RHYTHM_WARDROBE = (() => {
   const categories = [['top', 'Верх'], ['bra', 'Бра'], ['bottom', 'Низ'], ['socks', 'Носки'], ['acc', 'Аксессуары'], ['shoes', 'Кроссовки']];
   const item = (id, cat, name, desc, img) => ({ id, cat, name, desc, img: `./gear/${img}.webp` });
   const items = [
+    item('nikeTempo', 'top', 'Nike Tempo Repel', 'Чёрная ветровка, пропитка Repel от мелкого дождя, без утепления', 'nike-tempo'),
     item('jedi', 'top', 'GRI Джеди 6.0', 'Мятная ветровка с капюшоном. Ветрозащита, DWR, без утепления', 'jedi'),
     item('sekta', 'top', 'GRI Секта', 'Чёрная трикотажная кофта на молнии, капюшон, длинные манжеты', 'sekta'),
     item('vesna', 'top', 'GRI Весна', 'Серо-оливковый лонгслив, QuickDry', 'vesna'),
     item('neverlate', 'top', 'Neverlate', 'Укороченный лонгслив, сиренево-голубой принт. Полупрозрачный', 'neverlate'),
+    item('leto', 'top', 'GRI Лето', 'Чёрный лонгслив, QuickDry. Тонкий: от +10 один, в холод — база', 'leto'),
     item('sekta2', 'top', 'GRI Секта 2.0', 'Зелёно-серая майка. Для бега от +8', 'sekta2'),
     item('tee', 'top', 'VETER Performance', 'Белая беговая футболка-реглан, сетка', 'veter-tee'),
     item('uaBlack', 'bra', 'UA Infinity High', 'Чёрное, высокая поддержка, молния спереди', 'ua-black'),
@@ -24,8 +26,10 @@ window.RHYTHM_WARDROBE = (() => {
     item('veterLilac', 'socks', 'VETER Skipper', 'Сиреневые', 'veter-lilac'),
     item('uynLight', 'socks', 'UYN светло-серые', 'Голубые детали, плотнее, выше щиколотки', 'uyn-light'),
     item('uynDark', 'socks', 'UYN тёмно-серые', 'Жёлтые и фиолетовые детали, выше щиколотки', 'uyn-dark'),
+    item('stride', 'socks', 'GRI Страйд 2.0', 'Белые, высокие, 2 пары. Лёгкие, от +10', 'stride'),
     item('hat', 'acc', 'Шапка GRI', 'Светло-серая вязаная', 'hat'),
     item('band', 'acc', 'Повязка на уши', 'Чёрная, флисовая', 'band'),
+    item('bandana', 'acc', 'Бандана GRI Мерино 2.0', 'Чёрная, мерино. Тёплая: шея, лицо или под шапку', 'bandana'),
     item('snood', 'acc', 'Снуд VETER', 'Светло-серый, тонкий, без флиса', 'snood'),
     item('gloves', 'acc', 'Варежки Reusch', 'Чёрные', 'gloves'),
     item('mizuno', 'shoes', 'Mizuno Wave Sky 7', 'White / Nickel / Marina. Сухой асфальт', 'mizuno'),
@@ -39,19 +43,19 @@ window.RHYTHM_WARDROBE = (() => {
   const scenarios = [
     { id: 's1', temp: '+4…+8 °C', min: 4, cond: 'Сухо', rule: 'Один слой сверху, без перчаток. Низ — Euphoria.', tone: 'sky', variants: [
       v('A', 'Светлый, сине-сиреневый', ['uaGrey', 'neverlate', 'euphoria', 'uynLight', 'mizuno'], 'Голубой принта и голубые детали UYN повторяют marina на Mizuno.'),
-      v('B', 'Графитовый монохром', ['uaBlack', 'vesna', 'euphoria', 'veterWhite', 'adidas', 'band'], 'Белые носки в тон полосам Adidas. Повязка — если ветрено.')] },
-    { id: 's2', temp: '0…+4 °C', min: 0, cond: 'Дождь, слякоть, ветер', rule: 'Джеди от ветра и мороси, ноги — в Saucony GTX.', tone: 'mint', variants: [
+      v('B', 'Чёрно-белый монохром', ['uaBlack', 'leto', 'euphoria', 'veterWhite', 'adidas', 'band'], 'Чёрный Лето в тон Adidas, белые носки — в тон полосам. Повязка — если ветрено.')] },
+    { id: 's2', temp: '0…+4 °C', min: 0, cond: 'Дождь, слякоть, ветер', rule: 'Ветровка от ветра и мороси (Джеди или Nike Tempo), ноги — в Saucony GTX.', tone: 'mint', variants: [
       v('A', 'Мята, персик, navy', ['uaGrey', 'vesna', 'jedi', 'euphoria', 'veterPeach', 'saucony', 'band', 'gloves'], 'Мята + персик на тёмно-синих Saucony.'),
-      v('B', 'Серо-синий', ['uaBlack', 'vesna', 'jedi', 'euphoria', 'uynDark', 'saucony', 'band', 'gloves'], 'Фиолетовые детали UYN связывают navy и мятный.')] },
+      v('B', 'Тёмный, дождь', ['uaBlack', 'vesna', 'nikeTempo', 'euphoria', 'uynDark', 'saucony', 'band', 'gloves'], 'Nike Tempo вместо Джеди: чёрный верх, navy Saucony, яркие детали UYN. В темноте выбирай освещённый маршрут.')] },
     { id: 's3', temp: '−4…0 °C', min: -4, cond: 'Мокрый снег, каша', rule: 'Saucony обязательно. Ветрено — GRI зимние, тихо — Euphoria.', tone: 'lilac', variants: [
       v('A', 'Мята на чёрном', ['uaBlack', 'vesna', 'jedi', 'gri', 'uynLight', 'saucony', 'hat', 'gloves', 'snood'], 'Светлые шапка, снуд и UYN поддерживают мятную Джеди.'),
       v('B', 'Сирень и мята', ['uaGrey', 'neverlate', 'jedi', 'euphoria', 'veterLilac', 'saucony', 'band', 'gloves', 'snood'], 'Neverlate закрыт Джеди, сиреневый принт в вороте — в тон носкам. Только без ветра.')] },
-    { id: 's4', temp: '−10…−4 °C', min: -10, cond: 'Сухой снег, мороз', rule: 'База + Секта. Джеди — если ветер от 5 м/с. Низ — GRI зимние.', tone: 'graphite', variants: [
-      v('A', 'Чёрно-белый, чистый асфальт', ['uaBlack', 'vesna', 'sekta', 'gri', 'veterWhite', 'adidas', 'hat', 'gloves', 'snood'], 'Монохром. Adidas — только на сухом расчищенном асфальте.'),
+    { id: 's4', temp: '−10…−4 °C', min: -10, cond: 'Сухой снег, мороз', rule: 'База + Секта. Ветровка — если ветер от 5 м/с. Низ — GRI зимние.', tone: 'graphite', variants: [
+      v('A', 'Чёрно-белый, чистый асфальт', ['uaBlack', 'leto', 'sekta', 'gri', 'veterWhite', 'adidas', 'hat', 'gloves', 'bandana'], 'Монохром: Лето под Сектой, мериносовая бандана на шею. Adidas — только на сухом расчищенном асфальте.'),
       v('B', 'Серый + navy, снег', ['uaGrey', 'neverlate', 'sekta', 'gri', 'uynDark', 'saucony', 'hat', 'gloves', 'snood'], 'Сиреневый Neverlate в вырезе чёрной Секты.')] },
-    { id: 's5', temp: '−18…−10 °C', min: -Infinity, cond: 'Сильный мороз', rule: 'Три слоя сверху, все аксессуары. Снуд — на нос в первые минуты.', tone: 'navy', variants: [
-      v('A', 'Мята + navy', ['uaGrey', 'vesna', 'sekta', 'jedi', 'gri', 'uynLight', 'saucony', 'hat', 'band', 'gloves', 'snood'], 'Повязка под шапку — для ушей.'),
-      v('B', 'Тёмный, ветер', ['uaBlack', 'tee', 'vesna', 'sekta', 'jedi', 'gri', 'uynDark', 'saucony', 'hat', 'gloves', 'snood'], 'Футболка VETER — ещё один слой под Весну на нижней границе и в ветер.')] }
+    { id: 's5', temp: '−18…−10 °C', min: -Infinity, cond: 'Сильный мороз', rule: 'Четыре-пять слоёв сверху, шапка, варежки, бандана. Бандана — на нос в первые минуты.', tone: 'navy', variants: [
+      v('A', 'Мята + navy · до −15, без ветра', ['uaGrey', 'vesna', 'sekta', 'jedi', 'gri', 'uynLight', 'saucony', 'hat', 'gloves', 'bandana'], 'Четыре слоя сверху. Бандана из мерино закрывает шею и уши, на старте — нос.'),
+      v('B', 'Тёмный · ниже −15 или ветер', ['uaBlack', 'tee', 'vesna', 'sekta', 'nikeTempo', 'gri', 'uynDark', 'saucony', 'hat', 'gloves', 'bandana'], 'Теплее A на один слой: футболка VETER под Весной, сверху Nike Tempo. Бандана — на нос в первые минуты.')] }
   ];
   const scenarioById = Object.fromEntries(scenarios.map(entry => [entry.id, entry]));
 
@@ -132,7 +136,7 @@ window.RHYTHM_WARDROBE = (() => {
     if (t > 8) notes.push('Теплее +8: хватит одного лёгкого слоя, Секта 2.0 или футболка VETER.');
     if (t < -18) notes.push('Ниже −18: тёплого запаса в гардеробе нет. Сократи пробежку и беги рядом с домом.');
     if (wet && !scenario.variants.find(entry => entry.letter === letter).ids.includes('saucony')) notes.push('Мокро или снег: надень Saucony GTX вместо сетчатых кроссовок.');
-    if (scenario.id === 's4' && windy) notes.push(`Ветер ${wx.wind} м/с: добавь Джеди поверх Секты.`);
+    if (scenario.id === 's4' && windy) notes.push(`Ветер ${wx.wind} м/с: добавь ветровку поверх Секты — Джеди или Nike Tempo.`);
     if (wx.iceRisk) notes.push('Возможен гололёд: подморозило после осадков. Шипов нет ни у одной пары — расчищенный маршрут и короткий шаг.');
     let fallback = '', fallbackVariant = null;
     if (!nested && scenarioFor(t - 3).id !== scenario.id) {
@@ -177,16 +181,16 @@ window.RHYTHM_WARDROBE = (() => {
       <p class="panel-intro">Жарко на бегу — сначала сними повязку или шапку и расстегни Секту.</p></section>
     <section class="content-panel"><h2>Слои по ощущаемой температуре</h2><div class="gear-rules">
       <div><strong>+4…+8</strong><span>бра + один верх · Euphoria</span></div>
-      <div><strong>0…+4</strong><span>бра + Весна + Джеди · Euphoria · повязка, варежки</span></div>
-      <div><strong>−4…0</strong><span>бра + база + Джеди · GRI при ветре · шапка или повязка, варежки, снуд</span></div>
-      <div><strong>−10…−4</strong><span>бра + база + Секта (+ Джеди при ветре от 5 м/с) · GRI · всё</span></div>
-      <div><strong>−18…−10</strong><span>бра + база + Секта + Джеди · GRI · всё, снуд на нос</span></div>
-    </div><p class="panel-intro">Neverlate полупрозрачный и короткий: один — только в мягкую погоду, в холод — под Секту или Джеди. Секта 2.0 — для бега от +8.</p></section>
+      <div><strong>0…+4</strong><span>бра + Весна + ветровка · Euphoria · повязка, варежки</span></div>
+      <div><strong>−4…0</strong><span>бра + база + ветровка · GRI при ветре · шапка или повязка, варежки, снуд</span></div>
+      <div><strong>−10…−4</strong><span>бра + база + Секта (+ ветровка при ветре от 5 м/с) · GRI · шапка, варежки, бандана или снуд</span></div>
+      <div><strong>−18…−10</strong><span>бра + база + Секта + ветровка (ниже −15 или ветер — ещё футболка VETER) · GRI · шапка, варежки, бандана на нос</span></div>
+    </div><p class="panel-intro">Neverlate полупрозрачный и короткий: один — только в мягкую погоду, в холод — под Секту или ветровку. Секта 2.0, Лето и носки Страйд — для бега от +8 (Лето в холод — тонкая база под Сектой).</p><p class="panel-intro">Ветровки: Джеди и Nike Tempo равноценны — без утепления, от ветра и мороси. Шея: снуд тонкий, бандана из мерино тёплая — для мороза.</p></section>
     <section class="content-panel"><h2>Кроссовки по покрытию</h2><div class="gear-rules">
       <div><strong>Сухой асфальт</strong><span>Mizuno или Adidas</span></div>
       <div><strong>Мокро, слякоть, снег</strong><span>Saucony GTX: мембрана держит ногу сухой</span></div>
       <div><strong>Гололёд</strong><span>шипов нет ни у одной пары — расчищенный маршрут, короткий шаг</span></div>
-    </div><p class="panel-intro">В темноте заметнее всего мятная Джеди, белые Mizuno и белые VETER.</p></section>`;
+    </div><p class="panel-intro">В темноте заметнее всего мятная Джеди, белые Mizuno и белые VETER. В чёрной Nike Tempo — только освещённые маршруты.</p></section>`;
   function render(state, tab) {
     const chips = `<div class="asana-filters" role="group" aria-label="Раздел гардероба">${tabs.map(([key, label]) => `<button type="button" data-gear-tab="${key}" aria-pressed="${tab === key}">${label}</button>`).join('')}</div>`;
     if (tab === 'items') {
