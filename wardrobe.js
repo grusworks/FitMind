@@ -213,7 +213,7 @@ window.RHYTHM_WARDROBE = (() => {
     let line;
     if (!weather || weather.status === 'loading') line = 'Загружаю прогноз…';
     else if (weather.status === 'error') line = 'Прогноз не загрузился, открой занятие';
-    else { const picked = pick(state, weather.data); line = `Комплект «${picked.scenario.temp}» · для бега ${sign(Number.isFinite(weather.data.run) ? weather.data.run : weather.data.feels)}°`; }
+    else { const picked = pick(state, weather.data); line = `Комплект «${picked.scenario.temp}» · воздух ${sign(weather.data.air)}°, для бега ${sign(Number.isFinite(weather.data.run) ? weather.data.run : weather.data.feels)}°`; }
     return `<button type="button" class="gear-link" data-open="${esc(ctx.sessionId)}"><span><strong>Что надеть · ${esc(ctx.label)}</strong><small>${esc(line)}</small></span><span aria-hidden="true">›</span></button>`;
   }
   // Карточка на «Главной» в беговой день. weather: { status: 'loading' | 'ok' | 'error', data }
