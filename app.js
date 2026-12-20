@@ -348,6 +348,11 @@ function nextBlock(today, todays) {
   const shown = rows.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
   return shown.length ? `<div class="section-heading"><h2>Дальше</h2></div><div class="next-list">${shown.map(row => row.html).join('')}</div>` : '';
 }
+function cycleBanner() {
+  if (!cycleEligible()) return '';
+  const ended = localDate() > weekRange(state.startDate, 4).sunday;
+  return `<button type="button" class="asanas-entry cycle-banner" data-open-cycle2><span class="asanas-entry-text"><strong>${ended ? 'Цикл закончился' : 'Последняя неделя цикла'}</strong><small>Составить и начать следующий</small></span><span aria-hidden="true">›</span></button>`;
+}
 function renderToday() {
   const today = localDate();
   const todays = sortedSessions().filter(session => session.scheduledDate === today);
@@ -359,6 +364,7 @@ function renderToday() {
   return `<section class="page-heading home-heading"><h1>Главная</h1></section>
     <section class="hero-panel"><p>${currentWeek ? `${phase} · выполнено ${weekSessions.filter(session => session.status === 'completed').length} из ${weekSessions.length}` : `${phase} · ${rangeDate(range.monday, range.sunday)}`}</p></section>
     <h2 class="section-title">${todayDate(today)}</h2>
+    ${cycleBanner()}
     ${garminMatchPanel(today)}
     ${bodyTodayCard(today)}
     ${todays.length ? todays.map(todayWorkout).join('') : `<section class="rest-today"><h3>Сегодня отдых</h3><p>${today < state.startDate ? 'Программа начнётся в понедельник.' : 'На сегодня тренировки нет.'}</p>${(() => { const info = yogaTodayInfo(today); return info ? `<button type="button" class="yoga-inline" data-open-yoga>${info.html}</button>` : ''; })()}</section>`}
@@ -743,9 +749,10 @@ function renderCycle2() {
   const { plan } = cycle2.makePlan(state, workoutById, today, verdict);
   const start = nextCycleStart();
   const labels = ['', 'ориентир', 'ориентир', 'лёгкая неделя'];
+  const built = cycle2.build(plan);
   const weeks = [0, 1, 2, 3].map(index => `<div class="c2-week"><strong>Неделя ${index + 1}${labels[index] ? ` · ${labels[index]}` : ''}</strong>
-    <span>Пн лёгкий бег ${plan.long[index]} мин</span><span>Вт пилатес + подвижность</span><span>Чт лёгкий бег ${plan.short[index]} мин</span><span>Пт силовая</span></div>`).join('');
-  return `${header('Следующий цикл', 'План', `Старт ${fmtDate(start)}. Те же четыре занятия в неделю, длительность бега считается от твоих реальных пробежек. Указаны минуты самого бега: ещё по 5 минут ходьбы до и после.`)}
+    <span>Пн лёгкий бег ${plan.long[index]} мин</span><span>Вт пилатес + подвижность · ${fmtDuration(built.workouts.find(w => w.week === index + 1 && w.kind === 'pilates').durationSeconds)}</span><span>Чт лёгкий бег ${plan.short[index]} мин</span><span>Пт силовая · ${fmtDuration(built.workouts.find(w => w.week === index + 1 && w.kind === 'strength').durationSeconds)} + навык 10–15 мин</span></div>`).join('');
+  return `${header('Следующий цикл', 'План', `Старт ${fmtDate(start)}. Те же четыре занятия в неделю. Меняется только бег: его длительность считается от твоих реальных пробежек (указаны минуты самого бега, ещё по 5 минут ходьбы до и после). Пилатес и силовая остаются теми же видео.`)}
     ${weeks}
     <section class="content-panel"><h2>Почему так</h2><ul class="decision-reasons">${plan.reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join('')}</ul>
     <p class="panel-intro">Недели 2–4 это ориентир при хорошем раскладе. Если неделя тяжёлая, повтори предыдущую длительность: так записано в правилах бега.</p></section>
@@ -831,12 +838,12 @@ function render() {
   if (meta) meta.textContent = state.programId === cycle2.ID ? `Цикл ${state.cycleNumber}` : 'Первые 4 недели';
   document.querySelectorAll('[data-nav]').forEach(button => {
     const origin = view.page === 'detail' ? view.detailOrigin : view.page;
-    const activePage = (origin === 'history' || origin === 'gear') ? 'data' : (origin === 'asanas' || origin === 'yoga' || origin === 'cycle2' || origin === 'archive' || origin === 'measures') ? 'progress' : origin;
+    const activePage = (origin === 'history' || origin === 'gear') ? 'data' : (origin === 'cycle2' && view.cycle2Origin === 'today') ? 'today' : (origin === 'asanas' || origin === 'yoga' || origin === 'cycle2' || origin === 'archive' || origin === 'measures') ? 'progress' : origin;
     const active = button.dataset.nav === activePage;
     button.classList.toggle('active', active);
     button.setAttribute('aria-current', active ? 'page' : 'false');
   });
-  app.innerHTML = `${view.message ? `<div class="toast" role="status">${escapeHtml(view.message)}<button type="button" data-dismiss aria-label="Закрыть сообщение">×</button></div>` : ''}${view.page === 'history' ? '<div class="detail-back-bar"><button type="button" class="back-link" data-history-back>← Назад</button></div>' : ''}${view.page === 'archive' ? '<div class="detail-back-bar"><button type="button" class="back-link" data-archive-back>← Прогресс</button></div>' : ''}${view.page === 'cycle2' ? '<div class="detail-back-bar"><button type="button" class="back-link" data-cycle2-back>← Прогресс</button></div>' : ''}${view.page === 'yoga' ? '<div class="detail-back-bar"><button type="button" class="back-link" data-yoga-back>← Назад</button></div>' : ''}${view.page === 'asanas' ? '<div class="detail-back-bar"><button type="button" class="back-link" data-asanas-back>← Прогресс</button></div>' : ''}${view.page === 'measures' ? '<div class="detail-back-bar"><button type="button" class="back-link" data-measures-back>← Прогресс</button></div>' : ''}${view.page === 'gear' ? `<div class="detail-back-bar"><button type="button" class="back-link" data-gear-back>← ${view.gearOrigin === 'today' ? 'Главная' : view.gearOrigin === 'detail' ? 'Занятие' : 'Данные'}</button></div>` : ''}${({ today: renderToday, calendar: renderCalendar, detail: renderDetail, history: renderHistory, progress: renderProgress, asanas: renderAsanas, measures: renderMeasures, yoga: renderYoga, cycle2: renderCycle2, archive: renderArchive, data: renderData, gear: renderGear })[view.page]()}`;
+  app.innerHTML = `${view.message ? `<div class="toast" role="status">${escapeHtml(view.message)}<button type="button" data-dismiss aria-label="Закрыть сообщение">×</button></div>` : ''}${view.page === 'history' ? '<div class="detail-back-bar"><button type="button" class="back-link" data-history-back>← Назад</button></div>' : ''}${view.page === 'archive' ? '<div class="detail-back-bar"><button type="button" class="back-link" data-archive-back>← Прогресс</button></div>' : ''}${view.page === 'cycle2' ? `<div class="detail-back-bar"><button type="button" class="back-link" data-cycle2-back>← ${view.cycle2Origin === 'today' ? 'Главная' : 'Прогресс'}</button></div>` : ''}${view.page === 'yoga' ? '<div class="detail-back-bar"><button type="button" class="back-link" data-yoga-back>← Назад</button></div>' : ''}${view.page === 'asanas' ? '<div class="detail-back-bar"><button type="button" class="back-link" data-asanas-back>← Прогресс</button></div>' : ''}${view.page === 'measures' ? '<div class="detail-back-bar"><button type="button" class="back-link" data-measures-back>← Прогресс</button></div>' : ''}${view.page === 'gear' ? `<div class="detail-back-bar"><button type="button" class="back-link" data-gear-back>← ${view.gearOrigin === 'today' ? 'Главная' : view.gearOrigin === 'detail' ? 'Занятие' : 'Данные'}</button></div>` : ''}${({ today: renderToday, calendar: renderCalendar, detail: renderDetail, history: renderHistory, progress: renderProgress, asanas: renderAsanas, measures: renderMeasures, yoga: renderYoga, cycle2: renderCycle2, archive: renderArchive, data: renderData, gear: renderGear })[view.page]()}`;
 }
 function openDialog(title, body) {
   dialog.innerHTML = `<form method="dialog" class="dialog-content"><div class="dialog-head"><h2 id="dialog-title">${escapeHtml(title)}</h2><button type="submit" class="icon-btn" aria-label="Закрыть">×</button></div>${body}</form>`;
@@ -969,8 +976,8 @@ app.addEventListener('click', event => {
   if (button.dataset.replan !== undefined && view.page === 'progress') { replanNow(); return; }
   if (button.dataset.openArchive !== undefined && view.page === 'progress' && state.previous) { view.page = 'archive'; render(); window.scrollTo(0, 0); return; }
   if (button.dataset.archiveBack !== undefined && view.page === 'archive') { view.page = 'progress'; render(); return; }
-  if (button.dataset.openCycle2 !== undefined && view.page === 'progress' && cycleEligible()) { view.page = 'cycle2'; render(); window.scrollTo(0, 0); return; }
-  if (button.dataset.cycle2Back !== undefined && view.page === 'cycle2') { view.page = 'progress'; render(); return; }
+  if (button.dataset.openCycle2 !== undefined && (view.page === 'progress' || view.page === 'today') && cycleEligible()) { view.cycle2Origin = view.page; view.page = 'cycle2'; render(); window.scrollTo(0, 0); return; }
+  if (button.dataset.cycle2Back !== undefined && view.page === 'cycle2') { view.page = view.cycle2Origin || 'progress'; render(); return; }
   if (button.dataset.startCycle2 !== undefined && view.page === 'cycle2' && cycleEligible()) {
     if (confirm('Начать следующий цикл? Текущий цикл сохранится в архиве. Замеры, асаны и пробежки останутся.')) startNextCycle();
     return;
