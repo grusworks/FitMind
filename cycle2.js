@@ -37,7 +37,14 @@ window.RHYTHM_CYCLE2 = (() => {
         workout.run = { warmupSeconds: 300, runSeconds, cooldownSeconds: 300 };
         workout.durationSeconds = 600 + runSeconds;
         workout.goal = `${minutes} минут лёгкого бега в разговорном темпе.${index === 3 ? ' Это лёгкая неделя.' : ''}`;
-      } else if (source.kind === 'pilates') workout.goal = pilatesGoals[index];
+      } else if (source.kind === 'pilates') {
+        // В цикле 2 английского ролика недели 1 (izzy10) нет: только русскоязычные видео.
+        const main = source.week % 2 ? 'onlypilates' : 'smstretching';
+        workout.videoIds = [main, 'mobility'];
+        workout.title = 'Пилатес + подвижность';
+        workout.durationSeconds = (source.week % 2 ? 34 * 60 + 12 : 28 * 60 + 1) + 664;
+        workout.goal = pilatesGoals[index];
+      }
       else workout.goal = strengthGoals[index];
       return workout;
     });
